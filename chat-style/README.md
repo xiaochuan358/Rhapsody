@@ -4,7 +4,7 @@
 
 想听鲁迅吐槽周一？想要一个满嘴官腔、还专拍你马屁的下属？想跟一个红楼味儿的冤家拌嘴？选好就能聊。
 
-**[打开网页版](https://xiaochuan358.github.io/-/chat-style/)**　·　[装进 Claude Code](#装进-claude-code)　·　[看示例](#聊起来是什么样)
+**[打开网页版](https://xiaochuan358.github.io/Rhapsody/chat-style/)**　·　[装进 Claude Code](#装进-claude-code)　·　[看示例](#聊起来是什么样)
 
 ![选择风格的页面，顶上的脸谱会随选择变色](images/pick.png)
 
@@ -78,7 +78,7 @@
 
 ## 网页版
 
-打开 **https://xiaochuan358.github.io/-/chat-style/** ，手机电脑都行。
+打开 **https://xiaochuan358.github.io/Rhapsody/chat-style/** ，手机电脑都行。
 
 1. 选风格，选关系，点"开始聊天"。
 2. 第一次会让你接上 AI：选一家厂商，填你自己的密钥，点"获取模型"挑一个。
