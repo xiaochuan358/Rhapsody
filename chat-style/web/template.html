@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>换个腔调聊天</title>
+<meta name="claude:search" content="中文 AI 聊天角色选择器。先从 57 种说话风格里点选一种或几种，再选它是你的朋友、恋人、冤家、上司、下属等关系，然后直接开始聊天。红色戏台配色，顶上有一张随选择变色的脸谱。也叫聊天风格混搭、AI 人设选择器。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+XiaoWei&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#d2331f,#a32414);--deep:light-dark(#8f1d10,#6d150b);--bg:light-dark(#fff,#17100f);--ink:light-dark(#241312,#f8ece8);--soft:light-dark(#6d5450,#c4aaa4);--line:light-dark(#e6d6d2,#443130);--chip:light-dark(#fff,#241918);--tint:light-dark(#fdeeea,#33201d);--sun:#ffd23e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.in{max-width:1120px;margin:0 auto;padding-inline:max(5vw,16px)}
+h1,h2{font-family:"ZCOOL XiaoWei","Songti SC",SimSun,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,7vw,52px);word-break:keep-all}h2{font-size:28px}h3{font-size:15px;font-weight:700;margin:0;color:var(--soft);line-height:44px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--chip);padding:0 14px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+header.top{background:var(--red);color:#fff}
+header.top .in{display:grid;grid-template-columns:minmax(0,1fr) clamp(120px,27vw,230px);gap:20px;align-items:end;padding-top:28px}
+header.top p{margin:12px 0 26px;max-width:32em}
+#mask{display:block;width:100%;margin-bottom:-1px}
+#mask path,#mask ellipse{transition:fill .3s}
+main.in{padding-block:32px 150px}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.head p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.tools{display:flex;gap:8px;flex:1 1 300px;max-width:460px}
+input[type=text],textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--chip);padding:9px 12px;font-size:16px}
+.tools button{flex:none}
+.group{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 12px;padding-block:10px;border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:500}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.chip small{font-size:13px;margin-right:5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true] small{color:#ffe0d8}
+@media(hover:hover){.chip:not(:disabled):not([aria-pressed=true]):hover{background:var(--tint)}}
+section+section{margin-top:44px}
+.own{display:flex;gap:8px;max-width:460px;margin-top:12px}.own button{flex:none}
+#peek{background:var(--tint);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:15px;min-height:47px}
+.note{color:var(--soft);font-size:15px;margin:12px 0 0}
+.bar{position:fixed;inset:auto 0 0;background:var(--deep);color:#fff;padding-bottom:env(safe-area-inset-bottom,0)}
+.bar .in{display:flex;gap:14px;align-items:center;padding-block:12px}
+#sum{flex:1;max-height:4.8em;overflow:auto;line-height:1.5}
+.go{background:var(--sun);border-color:var(--sun);color:#2a1500;font-weight:700;padding-inline:22px;flex:none;min-height:48px}
+.go:disabled{opacity:.6;cursor:default}
+#chat{height:100%;display:flex;flex-direction:column}
+#chat>header{background:var(--red);color:#fff}
+#chat>header .in{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-block:10px;max-width:860px}
+#who{flex:1 1 180px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#chat>header button{background:transparent;border-color:#ffffff80;color:#fff}
+#log{flex:1;overflow-y:auto;width:100%}
+#log .in{max-width:860px;padding-block:22px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:min(88%,38em);padding:11px 15px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai{background:var(--tint);align-self:flex-start;border-bottom-left-radius:3px}
+.me{background:var(--red);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.turn{align-self:center;font-size:14px;font-weight:500;color:var(--soft);border-block:1px solid var(--line);padding:6px 16px;text-align:center}
+#swap{background:var(--tint);border-bottom:1px solid var(--line);max-height:60%;overflow-y:auto}
+#swap .in{max-width:860px;padding-block:14px}
+#swap label{display:flex;gap:10px;align-items:center;min-height:44px}
+#swap input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.tip{align-self:center;color:var(--soft);font-size:14px;text-align:center}
+.tip button{margin-left:8px}
+#form{border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+#form .in{display:flex;gap:8px;align-items:flex-end;max-width:860px;padding-block:12px}
+#text{resize:none;max-height:150px}
+#out .in{padding-block:32px;max-width:860px}
+#out textarea{height:46vh;margin-block:16px;font-size:15px}
+#out h2{margin-top:36px}#out .in>h2:first-child{margin-top:0}
+.field{display:grid;gap:4px;margin-top:14px;max-width:560px}.field label{font-weight:500}
+select,input[type=password]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:inherit;font:inherit;padding:9px 12px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px}.check input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.pair{display:flex;gap:8px}.pair button{flex:none}#apiMsg{min-height:1.6em;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){.group{grid-template-columns:1fr}h3{line-height:1.6}.bar .in{gap:10px}#sum{font-size:15px}.go{padding-inline:16px}#who{flex-basis:100%}#chat>header button{flex:1 1 auto;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="pick">
+<header class="top"><div class="in">
+<div><h1>换个腔调<wbr>聊天</h1><p>先挑它怎么说话，再挑它是你的什么人。都可以多选，选完就开聊。</p></div>
+<svg id="mask" viewBox="0 0 200 170" role="img" aria-label="随所选风格变色的脸谱">
+<path data-z="0" d="M100 8C48 8 22 44 22 92c0 36 12 62 28 78h100c16-16 28-42 28-78 0-48-26-84-78-84Z"/>
+<path data-z="1" d="M100 8C70 8 48 20 36 42c24 2 46 14 64 40 18-26 40-38 64-40C152 20 130 8 100 8Z"/>
+<path data-z="2" d="M100 14c-9 18-9 40 0 62 9-22 9-44 0-62Z"/>
+<path data-z="3" d="M28 118c18-8 40-4 54 14 6 12 4 26-2 38H50c-12-13-19-30-22-52Z"/>
+<path data-z="4" d="M172 118c-18-8-40-4-54 14-6 12-4 26 2 38h30c12-13 19-30 22-52Z"/>
+<path fill="#1b0f0e" d="M32 78c14-22 44-20 58 8-6 20-22 26-36 22C42 104 34 94 32 78ZM168 78c-14-22-44-20-58 8 6 20 22 26 36 22 12-4 20-14 22-30Z"/>
+<path fill="#fff" d="M46 88c8-10 22-9 32 2-10 9-24 9-32-2ZM154 88c-8-10-22-9-32 2 10 9 24 9 32-2Z"/>
+<circle cx="63" cy="89" r="5.5" fill="#1b0f0e"/><circle cx="137" cy="89" r="5.5" fill="#1b0f0e"/>
+<path fill="none" stroke="#1b0f0e" stroke-width="5" stroke-linecap="round" d="M30 62c14-18 36-20 54-6M170 62c-14-18-36-20-54-6"/>
+<path data-z="5" d="M100 92c-5 14-14 24-14 33 0 8 7 11 14 11s14-3 14-11c0-9-9-19-14-33Z"/>
+<path fill="#1b0f0e" d="M74 150c10-7 18-8 26-3 8-5 16-4 26 3-8 9-17 13-26 13s-18-4-26-13Z"/>
+</svg>
+</div></header>
+<main class="in">
+<section aria-labelledby="t1">
+<div class="head"><div><h2 id="t1">它怎么说话</h2><p>点一种就行，也可以混搭，几种都行。</p></div>
+<div class="tools"><input type="text" id="find" placeholder="搜名字，或输 46 19 33 按回车" aria-label="搜索风格或输入编号"><button id="dice" type="button">随机</button></div></div>
+<p id="peek" aria-live="polite"></p>
+<div id="styles"></div>
+<form class="own" id="ownS"><input type="text" id="ownStyle" maxlength="40" placeholder="没有想要的？自己加一种风格" aria-label="自己加一种风格"><button>加上</button></form>
+</section>
+<section aria-labelledby="t2">
+<div class="head"><div><h2 id="t2">它是你的什么人</h2><p>不选就是朋友。可以叠着选，比如恋人加冤家、下属加马屁精。</p></div></div>
+<div id="rels"></div>
+<form class="own" id="ownR"><input type="text" id="ownRel" maxlength="40" placeholder="自己加一种关系" aria-label="自己加一种关系"><button>加上</button></form>
+<p class="note" id="rnote"></p>
+</section>
+</main>
+<div class="bar"><div class="in"><div id="sum" aria-live="polite"></div><button id="clear" type="button" style="background:transparent;border-color:#ffffff80">清空</button><button id="go" class="go" type="button">开始聊天</button></div></div>
+</div>
+
+<div id="chat" hidden>
+<header><div class="in"><div id="who"></div><button id="swapBtn" type="button" aria-expanded="false" aria-controls="swap">换关系</button><button id="back" type="button">改搭配</button><button id="fresh" type="button">重新聊</button><button id="apiBtn" type="button" hidden>接口</button></div></header>
+<div id="swap" hidden><div class="in"><div class="chips" id="swapChips"></div><label><input type="checkbox" id="auto">让关系随着聊天自己变</label><button id="swapGo" class="go" type="button">就这么变</button></div></div>
+<div id="log"><div class="in" id="msgs" aria-live="polite"></div></div>
+<form id="form"><div class="in"><textarea id="text" rows="1" placeholder="说点什么" aria-label="说点什么"></textarea><button id="send" class="go">发送</button></div></form>
+</div>
+
+<div id="out" hidden>
+<header class="top"><div class="in" style="display:block;padding-bottom:28px"><h1>接上你的 AI</h1><p style="margin-bottom:0" id="who2"></p></div></header>
+<div class="in">
+<div id="apiBox">
+<h2>填 API，在这里聊</h2>
+<p class="note">用你自己在 AI 厂商那里申请的密钥，费用由厂商向你收。密钥只发给你填的地址，本页没有服务器，不会收到它。</p>
+<form id="apiForm" autocomplete="off">
+<div class="field"><label for="apiWho">用哪家</label><select id="apiWho"></select></div>
+<div class="field"><label for="apiBase">接口地址</label><input type="text" id="apiBase" inputmode="url" spellcheck="false"></div>
+<div class="field"><label for="apiKey">密钥（API Key）</label><input type="password" id="apiKey" autocomplete="off" spellcheck="false"></div>
+<div class="field"><label for="apiModel">模型</label><div class="pair"><input type="text" id="apiModel" list="apiModels" spellcheck="false" placeholder="先填密钥，再点右边获取"><button type="button" id="apiList">获取模型</button></div><datalist id="apiModels"></datalist><select id="apiPick" aria-label="从获取到的模型里选" hidden></select></div>
+<label class="check"><input type="checkbox" id="apiKeep">在这台设备上记住密钥（公用电脑别勾）</label>
+<p id="apiMsg" role="status"></p>
+<div class="row"><button class="go">开始聊天</button><button type="button" id="apiForget">清除密钥</button></div>
+</form>
+</div>
+<h2>没有 API，就复制开场词</h2>
+<p class="note">发给 Claude、ChatGPT、DeepSeek、豆包等任何 AI，它就会照你选的来。</p>
+<textarea id="prompt" readonly aria-label="开场词"></textarea><div class="row"><button id="copy" class="go" type="button">复制开场词</button><button id="back2" type="button">改搭配</button></div></div>
+</div>
+
+<script>
+{
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const all=D.styles.flatMap(g=>g.items.map(s=>({...s,group:g.group}))),byN=new Map(all.map(s=>[s.n,s]));
+const rel=new Map(D.relations.flatMap(g=>g.items.map(r=>[r.name,r])));
+const love=new Set(['恋人','夫妻','暧昧对象']),noLove=new Set([44,45]);
+const hue={公文:'#1f4e8c',文学:'#12706b',学术:'#7fb8d8',网络:'#ff8ab0',曲艺方言:'#f28c1e',动漫游戏:'#6fc3ff',人物职业:'#7a4bb0',性格情感:'#ffd23e',own:'#9ad14b'};
+let S={s:[],r:[],os:[],or:[],msgs:[],auto:true,turn:''},view='pick',busy=null,sample=null,failed=false,run=0;
+const KEY='chat-style-pick',inClaude=!!window.claude?.use;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({s:S.s,r:S.r,os:S.os,or:S.or,auto:S.auto}));if(!inClaude)sessionStorage.setItem(KEY+'-msgs',JSON.stringify(S.msgs))}catch{}};
+const clean=o=>{const t=a=>Array.isArray(a)?[...new Set(a.filter(x=>typeof x=='string').map(x=>x.slice(0,40)))]:[];
+  return{s:Array.isArray(o?.s)?[...new Set(o.s.filter(n=>byN.has(n)))]:[],r:t(o?.r).filter(x=>rel.has(x)),os:t(o?.os),or:t(o?.or),auto:o?.auto!==false,turn:typeof o?.turn=='string'?o.turn:'',
+  msgs:Array.isArray(o?.msgs)?o.msgs.filter(m=>m&&(m.role=='user'||m.role=='assistant')&&typeof m.content=='string'):[]}};
+
+const names=()=>[...S.s.map(n=>byN.get(n).name),...S.os];
+const rnames=()=>{const a=[...S.r,...S.or];return a.length?a:['朋友']};
+const title=()=>names().join('＋')+'，你的'+rnames().join('＋');
+const flip=(a,x)=>a.includes(x)?a.filter(y=>y!==x):[...a,x];
+
+function groups(box,list,make){
+  for(const g of list){const d=el('div','group');d.append(el('h3','',g.group));const c=el('div','chips');g.items.forEach(i=>c.append(make(i)));d.append(c);box.append(d)}
+}
+groups($('styles'),D.styles,s=>{const b=el('button','chip');b.type='button';b.dataset.n=s.n;b.append(el('small','',s.n),s.name);
+  b.onclick=()=>{S.s=flip(S.s,s.n);peek(s);draw()};b.onmouseenter=()=>peek(s);b.onfocus=()=>peek(s);return b});
+groups($('rels'),D.relations,r=>{const b=el('button','chip',r.name);b.type='button';b.dataset.r=r.name;b.title=r.how;
+  b.onclick=()=>{S.r=flip(S.r,r.name);$('rnote').textContent=r.name+'：'+r.how+'。例如你说“我下班了”，它回“'+r.eg+'”';draw()};return b});
+const peek=s=>{$('peek').textContent=s.name+'：'+s.intro};
+
+function own(boxId,key){let d=$(boxId).querySelector('[data-own]');if(d)d.remove();if(!S[key].length)return;
+  d=el('div','group');d.dataset.own=1;d.append(el('h3','','自己加的'));const c=el('div','chips');
+  S[key].forEach(x=>{const b=el('button','chip',x+' ×');b.type='button';b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','去掉 '+x);b.onclick=()=>{S[key]=S[key].filter(y=>y!==x);draw()};c.append(b)});d.append(c);$(boxId).append(d)}
+
+function draw(){
+  const bar=S.s.some(n=>noLove.has(n));let dropped=false;
+  if(bar&&S.r.some(x=>love.has(x))){S.r=S.r.filter(x=>!love.has(x));dropped=true}
+  document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',S.s.includes(+b.dataset.n)));
+  document.querySelectorAll('[data-r]').forEach(b=>{b.setAttribute('aria-pressed',S.r.includes(b.dataset.r));b.disabled=bar&&love.has(b.dataset.r)});
+  const no='老妈唠叨和班主任不谈恋爱，恋人、夫妻、暧昧对象先不能选。';
+  if(dropped||bar&&!$('rnote').textContent)$('rnote').textContent=no;else if(!bar&&$('rnote').textContent==no)$('rnote').textContent='';
+  own('styles','os');own('rels','or');
+  const n=names().length;$('go').disabled=!n;$('go').textContent=S.msgs.length?'接着聊':'开始聊天';
+  $('sum').textContent=n?title():'还没选风格。上面点一种，或者按“随机”。';
+  const c=[...S.s.map(n=>hue[byN.get(n).group]),...S.os.map(()=>hue.own)],base=['#f7f1e6','#8f1d10','#ffd23e','#f0c9bd','#f0c9bd','#f7f1e6'];
+  document.querySelectorAll('[data-z]').forEach(p=>{const z=+p.dataset.z,k=[1,3,2,0,5,4].indexOf(z);p.setAttribute('fill',z==4&&c.length&&c.length<5?(c[1%c.length]||base[4]):c[k]||(c.length&&z!=0&&z!=5?c[k%c.length]:base[z]))});
+  keep();
+}
+const show=v=>{view=v;for(const i of['pick','chat','out'])$(i).hidden=i!==v;if(v!='chat')scrollTo(0,0)};
+
+// 搜索、编号、随机、自定义
+$('find').oninput=()=>{const q=$('find').value.trim().toLowerCase(),num=/^[\d\s,，、+加]*$/.test(q);
+  document.querySelectorAll('#styles .group:not([data-own])').forEach(g=>{let any=0;g.querySelectorAll('[data-n]').forEach(b=>{const s=byN.get(+b.dataset.n),ok=num||(s.name+s.alias+s.group).toLowerCase().includes(q);b.hidden=!ok;any+=ok});g.hidden=!any});
+  if(q&&!num&&![...document.querySelectorAll('[data-n]')].some(b=>!b.hidden))$('peek').textContent='没有叫“'+$('find').value.trim()+'”的，可以在下面自己加一种。'};
+$('find').onkeydown=e=>{if(e.key!='Enter'||e.isComposing)return;e.preventDefault();const v=$('find').value,ns=(v.match(/\d+/g)||[]).map(Number);
+  if(ns.length){const ok=ns.filter(n=>byN.has(n)),bad=ns.filter(n=>!byN.has(n));S.s=[...new Set([...S.s,...ok])];if(ok.length)peek(byN.get(ok.at(-1)));if(bad.length)$('peek').textContent='没有 '+bad.join('、')+' 号，编号是 1 到 '+all.length+'。'}
+  else{const b=[...document.querySelectorAll('[data-n]')].filter(b=>!b.hidden);if(!v.trim()||b.length!=1)return;const n=+b[0].dataset.n;if(!S.s.includes(n))S.s.push(n);peek(byN.get(n))}
+  $('find').value='';$('find').oninput();draw()};
+$('dice').onclick=()=>{const p=[...all];S.s=[];S.os=[];for(let k=1+Math.floor(Math.random()*3);k--;)S.s.push(p.splice(Math.floor(Math.random()*p.length),1)[0].n);peek(byN.get(S.s[0]));draw()};
+const add=(form,input,key,known)=>$(form).onsubmit=e=>{e.preventDefault();const v=$(input).value.trim();if(!v)return;if(!known(v)&&!S[key].includes(v))S[key].push(v);$(input).value='';draw()};
+add('ownS','ownStyle','os',v=>{const s=all.find(s=>s.name==v);if(s&&!S.s.includes(s.n))S.s.push(s.n);return!!s});
+add('ownR','ownRel','or',v=>{if(!rel.has(v))return false;if(!S.r.includes(v))S.r.push(v);return true});
+$('clear').onclick=()=>{S.s=[];S.r=[];S.os=[];S.or=[];$('rnote').textContent='';$('peek').textContent='点一下风格，这里会告诉你它是什么味道。';draw()};
+
+// 把选择拼成给 AI 的说明
+function brief(live){
+  const many=S.s.length>6,cut=t=>many?t.split('## 闲聊示例')[0].trim():t.trim(),rs=rnames(),romance=S.r.some(x=>love.has(x))||S.or.length>0||S.r.includes('黏人精');
+  const p=['你要用指定的说话风格和关系，用中文陪我聊天，一直保持到我说换为止。下面是设定，不要向我复述。文中提到的文件都已附在这里，没附的就当不需要。',
+  '# 这次的设定\n风格：'+names().join('＋')+'\n你是我的：'+rs.join('＋'),
+  '# 怎么把口吻做像\n'+D.craft];
+  if(names().length>1)p.push(D.hunda.trim());
+  p.push(...S.s.map(n=>cut(byN.get(n).text)));
+  if(S.os.length)p.push('# 我自己加的风格\n'+S.os.map(x=>'- '+x).join('\n')+'\n按名字的常识来模仿。是在世的真人就只学说话腔调，不自称本人，不编他的话和经历。');
+  p.push('# 关系\n风格管怎么说话，关系管你是我的什么人，从我的角度说：“上司”就是你当我的上司。\n'+rs.map(x=>rel.has(x)?`- ${x}：${rel.get(x).how}。例，我说“我下班了”，你说“${rel.get(x).eg}”`:`- ${x}：照常识来演`).join('\n')+'\n\n'+D.guanxi.trim());
+  if(S.turn)p.push('# 关系刚变过\n'+S.turn+'。以前聊过的都算数，按新关系说话，留一点旧关系的影子。');
+  if(!S.auto)p.push('# 关系别自己变\n除非我点名要变，否则一直保持现在的关系。');
+  if(live)p.push('# 怎么通知关系变化\n关系真的变了的那条回复，在最末尾另起一行写 [[关系:新关系]]，多种用加号连，例如 [[关系:朋友]] 或 [[关系:下属+马屁精]]。写的是变化后你是我的什么人。页面会把这行藏起来，正文里不要提它。没变就不写。优先用这些名字：'+[...rel.keys()].join('、')+'。');
+  if(romance)p.push(D.lianren.trim());
+  p.push('# 口吻不能改变的东西\n'+D.limits);
+  return p.join('\n\n---\n\n');
+}
+const opener='现在用这个角色跟我打一句招呼，一两句就好，不要介绍设定。';
+
+// 聊天
+function rich(node,text){node.textContent='';text.split(/(\*\*[^*\n]+\*\*)/).forEach(x=>node.append(/^\*\*[^*\n]+\*\*$/.test(x)?el('strong','',x.slice(2,-2)):x))}
+const bottom=()=>{$('log').scrollTop=$('log').scrollHeight};
+const bubble=(role,text)=>{const m=el('div','msg '+(role=='user'?'me':'ai'));role=='user'?m.textContent=text:rich(m,text);$('msgs').append(m);bottom();return m};
+const mark=t=>{$('msgs').append(el('div','turn',t));bottom()};
+const hide=t=>t.replace(/\s*\[\[?(?:关(?:系[^\]]*)?)?\]?\]?\s*$/,'');
+const heading=()=>{$('who').textContent=$('who').title=title()};
+function paint(){$('msgs').textContent='';heading();S.msgs.forEach(m=>{if(!(m.turn&&m.role=='user'))bubble(m.role,m.content);if(m.turn)mark(m.turn)})}
+// 换关系，返回“冤家 → 朋友”，没变就返回空
+function setRel(list){const a=rnames(),one=[...new Set(list.map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,6);if(!one.length)one.push('朋友');
+  S.r=one.filter(x=>rel.has(x));S.or=one.filter(x=>!rel.has(x));draw();heading();const b=rnames();
+  return a.length==b.length&&a.every(x=>b.includes(x))?'':S.turn=a.join('＋')+' → '+b.join('＋')}
+let want=[];
+function swapDraw(){$('swapChips').textContent='';const bar=S.s.some(n=>noLove.has(n));for(const x of new Set([...rel.keys(),...S.or])){const b=el('button','chip',x);b.type='button';b.setAttribute('aria-pressed',want.includes(x));b.disabled=bar&&love.has(x);b.onclick=()=>{want=flip(want,x);swapDraw();[...$('swapChips').children].find(c=>c.textContent==x)?.focus()};$('swapChips').append(b)}}
+const swapShow=on=>{$('swap').hidden=!on;$('swapBtn').setAttribute('aria-expanded',on);if(on){want=rnames();$('auto').checked=S.auto;swapDraw()}};
+$('swapBtn').onclick=()=>swapShow($('swap').hidden);
+$('auto').onchange=()=>{S.auto=$('auto').checked;keep()};
+$('swapGo').onclick=()=>{swapShow(false);const t=setRel(want);if(!t)return;halt();S.msgs.push({role:'user',content:'（从现在起，你和我的关系变了：'+t+'。用角色的话接住这个变化，一两句就好。）',turn:t});paint();reply()};
+const lock=on=>{$('send').textContent=on?'停止':'发送'};
+async function reply(){
+  $('msgs').querySelectorAll('.tip').forEach(t=>t.remove());
+  const id=++run,ac=busy=new AbortController();lock(true);const node=bubble('assistant','……');let got='';
+  const hist=[];for(const m of S.msgs.slice(-40)){const l=hist.at(-1);l?.role==m.role?l.content+='\n'+m.content:hist.push({role:m.role,content:m.content})}
+  const head=brief(true),input=hist[0]?.role=='user'?[{role:'user',content:head+'\n\n---\n\n接着聊，我说：\n'+hist[0].content},...hist.slice(1)]:[{role:'user',content:head+'\n\n---\n\n'+opener},...hist];
+  let err=null;
+  try{const r=await sample(input,{cache:false,modelTier:'default',signal:ac.signal,onText:({text})=>{if(id!==run)return;got=text;text=hide(text)||'……';const near=$('log').scrollHeight-$('log').scrollTop-$('log').clientHeight<120;rich(node,text);if(near)bottom()}});got=r.text||got}
+  catch(e){err=e;if(typeof e?.text=='string'&&e.text)got=e.text}
+  if(id!==run)return;busy=null;lock(false);
+  const tag=got.match(/\[\[关系[:：]([^\]]+)\]\]/);got=hide(got.replace(/\s*\[\[关系[:：][^\]]*\]\]/g,'')).trim();
+  if(got){const m={role:'assistant',content:got};S.msgs.push(m);rich(node,got);keep();if(tag&&!err){const t=setRel(tag[1].split(/[+＋、,，]/));if(t){m.turn=t;mark(t)}}}else node.remove();
+  if(err&&!ac.signal.aborted){
+    if(err.code=='not_granted'){failed=true;return copyView()}
+    const t=el('div','tip',err.tip||(err.code=='rate_limited'?'问得太快了，歇一会儿再试。':'这句没接上。'));const b=el('button','','再试一次');b.type='button';b.onclick=()=>{if(got.trim()&&S.msgs.at(-1)?.role=='assistant'){S.msgs.pop();node.remove()}reply()};t.append(b);$('msgs').append(t);bottom();
+  }
+  if(matchMedia('(hover:hover)').matches)$('text').focus();
+}
+function stop(){if(busy){busy.abort()}}
+function halt(){run++;busy?.abort();busy=null;lock(false)}
+function copyView(){show('out');$('apiBox').hidden=inClaude;if(!inClaude)apiFill();$('who2').textContent=title();$('prompt').value=brief()+'\n\n---\n\n'+opener;$('copy').textContent='复制开场词'}
+let link=null;
+const connect=()=>link??=(async()=>{try{sample=window.claude?.use?await window.claude.use('sample'):null}catch{sample=null}return sample})();
+connect();
+// 自己填的 API。只在网页不在 claude.ai 里时用
+const WHO=[['deepseek','DeepSeek','https://api.deepseek.com'],['kimi','Kimi','https://api.moonshot.cn/v1'],['qwen','通义千问（阿里云百炼）','https://dashscope.aliyuncs.com/compatible-mode/v1'],['doubao','豆包（火山方舟）','https://ark.cn-beijing.volces.com/api/v3'],['silicon','硅基流动','https://api.siliconflow.cn/v1'],['openai','OpenAI','https://api.openai.com/v1'],['claude','Claude','https://api.anthropic.com/v1'],['gemini','Gemini','https://generativelanguage.googleapis.com/v1beta/openai'],['openrouter','OpenRouter','https://openrouter.ai/api/v1'],['other','其他（兼容 OpenAI 接口）','']];
+const AK='chat-style-api';let api={who:'deepseek',base:WHO[0][2],key:'',model:''};
+for(const st of ['localStorage','sessionStorage'])try{const o=JSON.parse(window[st].getItem(AK));if(o&&WHO.some(w=>w[0]==o.who)&&[o.base,o.key,o.model].every(x=>typeof x=='string'))api={...o,keep:st=='localStorage'}}catch{}
+WHO.forEach(w=>$('apiWho').append(new Option(w[1],w[0])));
+const isLocal=h=>/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h);
+const ready=()=>!!(api.base&&api.model&&(api.key||(()=>{try{return isLocal(new URL(api.base).hostname)}catch{return false}})()));
+const apiFill=()=>{$('apiWho').value=api.who;$('apiBase').value=api.base;$('apiKey').value=api.key;$('apiModel').value=api.model;$('apiKeep').checked=!!api.keep;$('apiMsg').textContent=''};
+const heads=a=>a.who=='claude'?{'x-api-key':a.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:a.key?{Authorization:'Bearer '+a.key}:{};
+const oops=async r=>{let d='';try{const j=await r.json();d=j.error?.message||j.message||(typeof j.error=='string'?j.error:'')}catch{}
+  const c=r.status,x=c==401||c==403?'密钥不对，或没有权限。':c==402?'账户余额不够了。':c==404?'地址或模型名不对。':c==429?'问得太快，或额度用完了。':c>=500?'对方服务器出错了，过会儿再试。':'对方没接受这次请求。';
+  return{code:'http',tip:x+'（'+c+(d?'：'+String(d).slice(0,160):'')+'）'}};
+const reach=()=>({code:'net',tip:'连不上这个地址。检查网络和接口地址；也可能是这家不允许网页直接连。'});
+async function apiSample(input,{signal,onText}){
+  const a=api,cl=a.who=='claude';let r;
+  try{r=await fetch(a.base+(cl?'/messages':'/chat/completions'),{method:'POST',signal,headers:{'Content-Type':'application/json',...heads(a)},body:JSON.stringify({model:a.model,messages:input,stream:true,...(cl?{max_tokens:8000}:{})})})}
+  catch(e){throw signal.aborted?{code:'aborted'}:reach()}
+  if(!r.ok)throw await oops(r);
+  let text='',buf='',bad=null;const line=l=>{if(!l.startsWith('data:'))return;const v=l.slice(5).trim();if(!v||v=='[DONE]')return;let j;try{j=JSON.parse(v)}catch{return}
+    if(j.error){bad={code:'http',tip:'对方中途出错了：'+String(j.error.message||'').slice(0,160)};return}
+    const x=cl?(j.type=='content_block_delta'&&j.delta?.type=='text_delta'?j.delta.text:''):j.choices?.[0]?.delta?.content;if(typeof x=='string'&&x){text+=x;onText({text})}};
+  try{const rd=r.body.getReader(),de=new TextDecoder();for(;;){const{done,value}=await rd.read();buf+=done?de.decode():de.decode(value,{stream:true});const ls=buf.split(/\r?\n/);buf=done?'':ls.pop();ls.forEach(line);if(done)break}}
+  catch(e){throw{code:signal.aborted?'aborted':'net',text,tip:'说到一半断线了。'}}
+  if(bad)throw{...bad,text};if(!text.trim())throw{code:'empty',tip:'对方回了空的内容，换个模型试试。'};return{text};
+}
+function apiRead(needModel){
+  const a={who:$('apiWho').value,base:$('apiBase').value.trim().replace(/\/+$/,'').replace(/\/(chat\/completions|messages)$/,''),key:$('apiKey').value.trim(),model:$('apiModel').value.trim(),keep:$('apiKeep').checked};let u;
+  const no=(m,f)=>{$('apiMsg').textContent=m;$(f).focus();return null};
+  try{u=new URL(a.base)}catch{return no('接口地址要写完整，以 https:// 开头。','apiBase')}
+  if(u.protocol!='https:'&&!(u.protocol=='http:'&&isLocal(u.hostname)))return no('为了不泄露密钥，接口地址要用 https://，本机地址除外。','apiBase');
+  if(!a.key&&!isLocal(u.hostname))return no('还没填密钥。','apiKey');
+  if(/[^\x21-\x7e]/.test(a.key))return no('密钥里混进了空格或中文，重新复制一次。','apiKey');
+  if(needModel&&!a.model)return no('还没选模型，点“获取模型”挑一个。','apiModel');return a}
+$('apiWho').onchange=()=>{const w=WHO.find(w=>w[0]==$('apiWho').value);$('apiBase').value=w[2];$('apiKey').value='';$('apiModel').value='';$('apiPick').hidden=true;$('apiModels').textContent='';$('apiMsg').textContent=w[0]=='other'?'本机的 Ollama 可以填 http://localhost:11434/v1，不用密钥。':''};
+$('apiList').onclick=async()=>{const a=apiRead();if(!a)return;$('apiMsg').textContent='正在获取';$('apiList').disabled=true;
+  try{let r;try{r=await fetch(a.base+'/models'+(a.who=='claude'?'?limit=100':''),{headers:heads(a)})}catch{throw reach()}if(!r.ok)throw await oops(r);
+    const ids=((await r.json()).data||[]).map(m=>String(m.id).replace(/^models\//,'')).filter(Boolean);if(!ids.length)throw{tip:'没取到模型名，请到厂商后台查了手动填。'};
+    $('apiModels').replaceChildren(...ids.map(x=>new Option(x,x)));$('apiPick').replaceChildren(new Option('选一个（共 '+ids.length+' 个）',''),...ids.map(x=>new Option(x,x)));$('apiPick').hidden=false;$('apiMsg').textContent='取到了 '+ids.length+' 个模型。选一个能聊天的，不是画图或语音的。';
+  }catch(e){$('apiMsg').textContent=e.tip||'没取到模型名，请到厂商后台查了手动填。'}$('apiList').disabled=false};
+$('apiPick').onchange=()=>{if($('apiPick').value)$('apiModel').value=$('apiPick').value};
+$('apiForm').onsubmit=e=>{e.preventDefault();const a=apiRead(true);if(!a)return;api=a;
+  try{localStorage.removeItem(AK);sessionStorage.removeItem(AK);(a.keep?localStorage:sessionStorage).setItem(AK,JSON.stringify(a))}catch{}enter()};
+$('apiForget').onclick=()=>{try{localStorage.removeItem(AK);sessionStorage.removeItem(AK)}catch{}api={...api,key:'',keep:false};apiFill();$('apiMsg').textContent='已从这台设备清除。'};
+$('apiBtn').onclick=()=>{halt();swapShow(false);copyView()};
+$('go').onclick=async()=>{
+  if(!inClaude)return ready()?enter():copyView();
+  if(failed)return copyView();
+  $('go').disabled=true;$('go').textContent='正在接通';const slow=new Promise(r=>setTimeout(()=>r(null),12000));await Promise.race([connect(),slow]);draw();
+  if(!sample)return copyView();
+  enter()};
+function enter(){if(!inClaude)sample=apiSample;$('apiBtn').hidden=inClaude;
+  const now=rnames().join('＋');if(before&&before!=now)S.turn=before+' → '+now;before='';
+  show('chat');const old=S.msgs.length;paint();if(!old||S.msgs.at(-1).role=='user')reply();else{const t=el('div','tip','接着聊吧。');$('msgs').append(t);bottom()}
+}
+$('form').onsubmit=e=>{e.preventDefault();if(busy)return stop();const v=$('text').value.trim();if(!v)return;$('text').value='';size();
+  S.msgs.push({role:'user',content:v});bubble('user',v);reply()};
+const size=()=>{const t=$('text');t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,150)+'px'};
+$('text').oninput=size;
+$('text').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!=229){e.preventDefault();if(!busy)$('form').requestSubmit()}};
+let before='';
+$('back').onclick=()=>{halt();swapShow(false);before=rnames().join('＋');show('pick');draw()};
+$('back2').onclick=()=>{show('pick');draw()};
+$('fresh').onclick=()=>{halt();S.msgs=[];S.turn='';keep();paint();reply()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').value);$('copy').textContent='已复制'}catch{$('prompt').focus();$('prompt').select();$('copy').textContent='已全选，按 Ctrl+C'}};
+
+function start(d){
+  let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(d?.S)o=d.S;else if(!inClaude)try{o={...o,msgs:JSON.parse(sessionStorage.getItem(KEY+'-msgs'))}}catch{}S=clean(o?.s?o:{s:[46,19,33],r:['冤家']});
+  $('peek').textContent=S.s.length?byN.get(S.s[0]).name+'：'+byN.get(S.s[0]).intro:'点一下风格，这里会告诉你它是什么味道。';
+  draw();if(d?.text)$('text').value=d.text;
+  if(d?.view=='chat'&&S.msgs.length)connect().then(x=>{if(x&&view=='pick'){show('chat');paint()}});
+}
+window.claude?.hot?.snapshot?.(()=>({S,view,text:$('text').value}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
