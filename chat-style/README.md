@@ -4,7 +4,7 @@
 
 想听鲁迅吐槽周一？想要一个满嘴官腔、还专拍你马屁的下属？想跟一个红楼味儿的冤家拌嘴？选好就能聊。
 
-**[打开网页版](https://xiaochuan358.github.io/Rhapsody/chat-style/)**　·　[装进 Claude Code](#装进-claude-code)　·　[看示例](#聊起来是什么样)
+**[打开网页版](https://xiaochuan358.github.io/Rhapsody/chat-style/)**　·　[装进你的 AI](#装进你的-ai)　·　[看示例](#聊起来是什么样)
 
 ![选择风格的页面，顶上的脸谱会随选择变色](images/pick.png)
 
@@ -13,8 +13,8 @@
 | | 网页版 | Skill 版 |
 |---|---|---|
 | 适合 | 聊天、找乐子 | 一边干活，一边用这个口吻跟你说话 |
-| 需要 | 你自己的 AI 接口密钥；没有也能复制开场词去别处聊 | Claude Code |
-| 怎么开始 | 打开就用，不用安装 | 装好后输入 `/chat-style` |
+| 需要 | 你自己的 AI 接口密钥；没有也能复制开场词去别处聊 | 任何支持 Skill 的 AI 工具，如 Codex、Cursor、Claude Code、Gemini CLI |
+| 怎么开始 | 打开就用，不用安装 | 装好后说"我要换个聊天风格" |
 
 ## 聊起来是什么样
 
@@ -26,7 +26,7 @@
 |---|---|
 | ![关系从冤家变成朋友](images/chat-turn.png) | ![周一不想上班](images/chat-luxun.png) |
 
-截图里的对话由 Claude 写成，用来展示效果。实际回复每次不同，也跟你用的模型有关。
+截图里的对话由 AI 写成，用来展示效果。实际回复每次不同，也跟你用的模型有关。
 
 同一个问题，"我最近老熬夜，怎么办"，换个人答就是另一回事：
 
@@ -97,47 +97,61 @@
 - 密钥默认只留在当前标签页，关掉就没了；勾选"记住密钥"才会存在这台设备上，可以随时清除。
 - 建议专门建一个密钥，并在厂商后台设好用量上限。
 
-## 装进 Claude Code
+## 装进你的 AI
+
+Skill 就是一个装着文字说明的文件夹，不挑 AI。支持 Skill 的工具，放进对应目录就能用；不支持的，粘贴也行。
+
+| 你用的 AI | 放到哪里 |
+|---|---|
+| Codex、Cursor、Gemini CLI、GitHub Copilot、OpenCode、Qwen Code | `~/.agents/skills/` |
+| Claude Code | `~/.claude/skills/` |
+| 其他支持 `SKILL.md` 的工具 | 它自己的 Skill 目录，看它的说明 |
+| DeepSeek、豆包、Kimi、ChatGPT 等聊天软件 | 不用装，见下面的"直接粘贴" |
+
+`~` 是你的用户文件夹，Windows 上是 `C:\Users\你的用户名`。
 
 ### 让 AI 帮你装
 
-把下面这段话连同本页网址发给 Claude Code：
+把下面这段话发给你的 AI 编程工具：
 
 ```text
-帮我安装这个网址里的 chat-style Skill：把 skills/chat-style 整个文件夹复制到我的个人 Skill 目录。
+帮我安装 https://github.com/xiaochuan358/Rhapsody/tree/main/chat-style 里的 chat-style Skill：
+把 skills/chat-style 整个文件夹复制到你读取个人 Skill 的目录。
 装好后读一遍里面的 SKILL.md，然后问我要什么风格。
 ```
 
 ### 自己装
 
-把 `skills/chat-style` 整个文件夹放进 Claude Code 的个人 Skill 目录。先下载本项目，再在本文件夹（`chat-style`）里运行：
+先下载本项目，再在本文件夹（`chat-style`）里运行。下面装到通用目录；用 Claude Code 的话，把命令里的 `.agents` 都换成 `.claude`。
 
 Windows（PowerShell）：
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null; Copy-Item -Recurse -Force "skills\chat-style" "$HOME\.claude\skills\"
+New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null; Copy-Item -Recurse -Force "skills\chat-style" "$HOME\.agents\skills\"
 ```
 
 macOS / Linux：
 
 ```bash
-mkdir -p ~/.claude/skills && cp -R skills/chat-style ~/.claude/skills/
+mkdir -p ~/.agents/skills && cp -R skills/chat-style ~/.agents/skills/
 ```
 
-然后新开一个会话，输入 `/chat-style`，它会列出菜单让你选。
+装好后新开一个会话。
 
-用别的 AI：打开 `skills/chat-style/styles/` 里想要的风格文件，全文粘贴过去，加一句"以后都用这种口吻跟我聊"。
+### 直接粘贴
+
+打开[网页版](https://xiaochuan358.github.io/Rhapsody/chat-style/)，选好风格和关系，复制开场词，发给任何 AI 就行。想长期用，就把它贴进该软件的"智能体""自定义指令"之类的设定里；如果提示太长，就少选几种风格。
 
 ### 怎么用
 
-- `/chat-style`：列出全部风格和关系
+- `换个聊天风格`：列出全部风格和关系
 - `我要王小波风格`，或只回编号 `10`
 - `46 加 19，恋人加冤家`：一次说全
 - `再加个东北味`、`去掉脱口秀`、`当我下属`：中途随时改
 - `随便来一个`
 - `恢复正常`
 
-没有自动切换时，输入 `/chat-style 鲁迅`。每个新会话要重新选一次。
+没有自动切换时，直接点名："用 chat-style 这个 Skill，换成鲁迅"。有些工具也可以输入 `/chat-style`。每个新会话要重新选一次。
 
 ### 让它带着这个口吻干活
 
